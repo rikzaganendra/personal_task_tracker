@@ -176,7 +176,7 @@ import { createStore } from "./src/store.js";
       input.focus();
       return;
     }
-    if (event.key === "Escape") {
+    if (key === "Escape") {
       hideToast();
       if (document.activeElement === input) input.blur();
     }
@@ -187,3 +187,12 @@ import { createStore } from "./src/store.js";
   loadTasks();
   render();
 })();
+
+// ---------- Service Worker ----------
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch((err) => {
+      console.warn("[GF-Tasks] SW registration failed:", err);
+    });
+  });
+}
