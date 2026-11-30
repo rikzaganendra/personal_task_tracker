@@ -1,39 +1,70 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Task Tracker</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fafaf9" />
+    <meta
+      name="description"
+      content="A todo app that doesn't make you feel bad."
+    />
+    <title>Guilt-Free Tasks</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
     <main class="app">
-        <header class="app__header">
-            <h1 class="app__title">Personal Task Tracker</h1>
-            <p class="app__subtitle">Kelola tugas harianmu dengan mudah</p>
-        </header>
+      <header class="app__header">
+        <div class="app__header-row">
+          <h1 class="app__title">Guilt-Free Tasks</h1>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="app__theme-toggle"
+            aria-label="Toggle theme"
+          >
+            ◐
+          </button>
+        </div>
+        <p class="app__subtitle">One thing at a time. No judgment.</p>
+      </header>
 
-        <section class="app__content">
-    <form id="task-form" class="task-form">
-        <input
+      <section class="app__content">
+        <form id="task-form" class="task-form">
+          <input
             type="text"
             id="task-input"
             class="task-form__input"
-            placeholder="Apa yang mau kamu kerjakan?"
+            placeholder="What needs doing today?"
             required
             maxlength="120"
             autocomplete="off"
-        >
-        <button type="submit" class="task-form__button">Tambah</button>
-    </form>
+            aria-label="Add a new task"
+          />
+          <button type="submit" class="task-form__button">Add</button>
+        </form>
 
-    <ul id="task-list" class="task-list" aria-label="Daftar tugas"></ul>
-    <p id="empty-state" class="empty-state">
-        Belum ada tugas. Tambahkan tugas pertamamu!
-    </p>
-</section>
+        <ul id="task-list" class="task-list" aria-label="Task list"></ul>
+        <p id="empty-state" class="empty-state">
+          Nothing here yet. Start with one small thing.
+        </p>
+      </section>
+
+      <footer class="app__footer">
+        <p>
+          Built for focus, not perfectionism.
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rikzaganendra/personal_task_tracker"
+            >Source</a
+          >
+        </p>
+      </footer>
     </main>
 
-    <script src="script.js"></script>
-</body>
+    <div id="toast" class="toast" hidden role="status" aria-live="polite">
+      <span class="toast__message"></span>
+      <button type="button" class="toast__undo">Undo</button>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
 </html>
