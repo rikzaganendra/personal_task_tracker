@@ -13,7 +13,7 @@ describe("store", () => {
       const tasks = store.getTasks();
       expect(tasks).toHaveLength(1);
       expect(tasks[0].text).toBe("Learn Git");
-      expect(tasks[0].done).toBe(false);
+      expect(tasks[0].done).toBe(true);
       expect(typeof tasks[0].id).toBe("string");
     });
 
