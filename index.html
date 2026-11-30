@@ -10,9 +10,6 @@
     />
     <title>Guilt-Free Tasks</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="manifest" href="manifest.json" />
-    <link rel="icon" type="image/png" href="docs/icon-192.png" />
-    <link rel="apple-touch-icon" href="docs/icon-192.png" />
   </head>
   <body>
     <main class="app">
@@ -25,7 +22,33 @@
             class="app__theme-toggle"
             aria-label="Toggle theme"
           >
-            ◐
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
           </button>
         </div>
         <p class="app__subtitle">One thing at a time. No judgment.</p>
@@ -43,13 +66,41 @@
             autocomplete="off"
             aria-label="Add a new task"
           />
-          <button type="submit" class="task-form__button">Add</button>
+          <button type="submit" class="task-form__button" aria-label="Add task">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
         </form>
 
         <ul id="task-list" class="task-list" aria-label="Task list"></ul>
-        <p id="empty-state" class="empty-state">
-          Nothing here yet. Start with one small thing.
-        </p>
+
+        <div id="empty-state" class="empty-state">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 11l3 3L22 4" />
+            <path
+              d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+            />
+          </svg>
+          <p>Nothing here yet.</p>
+          <span>Start with one small thing.</span>
+        </div>
       </section>
 
       <footer class="app__footer">
@@ -63,10 +114,7 @@
       </footer>
     </main>
 
-    <div id="toast" class="toast" hidden role="status" aria-live="polite">
-      <span class="toast__message"></span>
-      <button type="button" class="toast__undo">Undo</button>
-    </div>
+    <div id="toast-root"></div>
 
     <script type="module" src="script.js"></script>
   </body>
