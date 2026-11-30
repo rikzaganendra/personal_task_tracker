@@ -13,6 +13,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export / import JSON
 - Keyboard shortcut help modal (`?`)
 
+## [0.1.1] - 2026-11-28
+
+### Fixed
+
+- Undo button no longer persists in the DOM — toast is now injected dynamically
+- Toast auto-dismiss animation no longer overlaps with a new toast
+- Theme toggle icon no longer flashes on first paint
+
+### Changed
+
+- Redesigned toast: pill-shaped, progress bar, spring animation
+- Redesigned checkbox: custom round style with check-in animation
+- Redesigned delete button: SVG trash icon, slides in on hover
+- Task items are now cards with hover lift
+- Empty state now has an illustration
+- All interactive elements have `active: scale()` feedback
+- Improved focus rings for accessibility
+
+[0.1.1]: https://github.com/rikzaganendra/personal_task_tracker/compare/v0.1.0...v0.1.1
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
