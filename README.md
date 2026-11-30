@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/rikzaganendra/personal_task_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/rikzaganendra/personal_task_tracker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/rikzaganendra/personal_task_tracker/releases)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](https://github.com/rikzaganendra/personal_task_tracker/releases)
 
 **[Live Demo](https://rikzaganendra.github.io/personal_task_tracker/)** · **[Report a bug](https://github.com/rikzaganendra/personal_task_tracker/issues/new?template=bug_report.md)** · **[Request a feature](https://github.com/rikzaganendra/personal_task_tracker/issues/new?template=feature_request.md)**
 
@@ -45,8 +45,6 @@ HTML5, CSS3, Vanilla JavaScript (ES2022+). No framework. `localStorage` for pers
 
 **`localStorage` over IndexedDB.** Everything is text under 100KB. IndexedDB is overkill at this size, and its API is uglier to work with.
 
-**Native HTML5 drag-and-drop over SortableJS.** _(planned — see [Unreleased](./CHANGELOG.md))_ SortableJS is 12KB for behavior that fits in about 50 lines of native code.
-
 **No build step.** The app runs from source. This keeps contribution friction near zero and makes the codebase readable by anyone with a text editor.
 
 ## Known limits
@@ -61,12 +59,11 @@ See [open issues](https://github.com/rikzaganendra/personal_task_tracker/issues)
 
 ## Run locally
 
-```bash
+````bash
 git clone git@github.com:rikzaganendra/personal_task_tracker.git
 cd personal_task_tracker
 npm install
 npm run serve
-```
 
 Open <http://localhost:3000>.
 
@@ -77,7 +74,7 @@ Or open `index.html` directly in a browser.
 ```bash
 npm test          # run once
 npm run test:watch  # watch mode
-```
+````
 
 ## Contributing
 
