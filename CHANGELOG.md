@@ -1,19 +1,19 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+All notable changes to this project are documented here.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Planned
 
 - Drag-and-drop reorder
-- Export / import JSON
+- Export/import JSON
 - Keyboard shortcut help modal (`?`)
 
-## [0.1.1] - 2026-11-28
+## [1.0.1] - 2026-11-30
 
 ### Fixed
 
@@ -31,9 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All interactive elements have `active: scale()` feedback
 - Improved focus rings for accessibility
 
-[0.1.1]: https://github.com/rikzaganendra/personal_task_tracker/compare/v0.1.0...v0.1.1
-
-## [0.1.0] - 2026-11-28
+## [1.0.0] - 2026-11-28
 
 ### Added
 
@@ -41,11 +39,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Undo/Redo with 50-step history (`Ctrl+Z` / `Ctrl+Y`)
 - Undo toast for delete (5s window)
 - Dark/light theme with `prefers-color-scheme` support
+- PWA: installable, offline-ready
 - Extract state logic to `src/store.js` (testable)
 - Vitest test suite
 - GitHub Actions CI
 - MIT License
 - Project scaffolding: `.editorconfig`, `.gitattributes`, `.nvmrc`
 
-[Unreleased]: https://github.com/rikzaganendra/personal_task_tracker/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/rikzaganendra/personal_task_tracker/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rikzaganendra/personal_task_tracker/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/rikzaganendra/personal_task_tracker/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/rikzaganendra/personal_task_tracker/releases/tag/v1.0.0
