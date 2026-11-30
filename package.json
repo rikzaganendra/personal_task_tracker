@@ -1,0 +1,32 @@
+{
+  "name": "guilt-free-tasks",
+  "version": "0.1.0",
+  "description": "A todo app that doesn't make you feel bad.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "todo",
+    "pwa",
+    "vanilla-js",
+    "productivity"
+  ],
+  "author": "rikzaganendra <rikzaganendra@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rikzaganendra/personal_task_tracker.git"
+  },
+  "homepage": "https://rikzaganendra.github.io/personal_task_tracker/",
+  "bugs": {
+    "url": "https://github.com/rikzaganendra/personal_task_tracker/issues"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0",
+    "vitest": "^2.1.0"
+  }
+}
