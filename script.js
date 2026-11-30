@@ -6,6 +6,7 @@ import { createStore } from "./src/store.js";
 
   const STORAGE_KEY = "guilt-free-tasks:v2";
   const THEME_KEY = "guilt-free-tasks:theme";
+  const TOAST_DURATION = 5000;
   const store = createStore();
 
   const form = document.getElementById("task-form");
@@ -13,12 +14,10 @@ import { createStore } from "./src/store.js";
   const taskList = document.getElementById("task-list");
   const emptyState = document.getElementById("empty-state");
   const themeToggle = document.getElementById("theme-toggle");
-  const toast = document.getElementById("toast");
-  const toastMessage = toast.querySelector(".toast__message");
-  const toastUndo = toast.querySelector(".toast__undo");
+  const toastRoot = document.getElementById("toast-root");
 
   let toastTimer;
-  let pendingUndo = null;
+  let activeToast = null;
 
   // ---------- Theme ----------
   function applyTheme(theme) {
@@ -62,6 +61,12 @@ import { createStore } from "./src/store.js";
   }
 
   // ---------- Render ----------
+  const TRASH_ICON = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        </svg>
+    `;
+
   function createTaskElement(task) {
     const li = document.createElement("li");
     li.className = "task-list__item";
@@ -81,7 +86,7 @@ import { createStore } from "./src/store.js";
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "task-list__delete";
-    deleteBtn.textContent = "×";
+    deleteBtn.innerHTML = TRASH_ICON;
     deleteBtn.setAttribute("aria-label", `Delete "${task.text}"`);
 
     li.appendChild(checkbox);
@@ -91,34 +96,70 @@ import { createStore } from "./src/store.js";
   }
 
   function render() {
+    const tasks = store.getTasks();
     const fragment = document.createDocumentFragment();
-    store
-      .getTasks()
-      .forEach((task) => fragment.appendChild(createTaskElement(task)));
+    tasks.forEach((task) => fragment.appendChild(createTaskElement(task)));
     taskList.innerHTML = "";
     taskList.appendChild(fragment);
-    emptyState.hidden = store.getTasks().length > 0;
+    emptyState.hidden = tasks.length > 0;
   }
 
-  // ---------- Toast ----------
+  // ---------- Toast (dynamic injection) ----------
   function showToast(message, onUndo) {
-    toastMessage.textContent = message;
-    toast.hidden = false;
-    pendingUndo = onUndo;
+    // Hapus toast lama kalau ada (dengan animasi keluar)
+    if (activeToast) {
+      dismissToast(activeToast, false);
+    }
+
+    // Buat toast baru — TIDAK ADA di DOM sebelum ini
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+
+    const msg = document.createElement("span");
+    msg.className = "toast__message";
+    msg.textContent = message;
+
+    const undoBtn = document.createElement("button");
+    undoBtn.type = "button";
+    undoBtn.className = "toast__undo";
+    undoBtn.textContent = "Undo";
+
+    const progress = document.createElement("div");
+    progress.className = "toast__progress";
+
+    undoBtn.addEventListener("click", () => {
+      if (typeof onUndo === "function") onUndo();
+      dismissToast(toast, true);
+    });
+
+    toast.appendChild(msg);
+    toast.appendChild(undoBtn);
+    toast.appendChild(progress);
+    toastRoot.appendChild(toast);
+
+    activeToast = toast;
+
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 5000);
+    toastTimer = setTimeout(() => dismissToast(toast, true), TOAST_DURATION);
+
+    return toast;
   }
 
-  function hideToast() {
-    toast.hidden = true;
-    pendingUndo = null;
-    clearTimeout(toastTimer);
-  }
+  function dismissToast(toast, animate = true) {
+    if (!toast || !toast.parentNode) return;
 
-  toastUndo.addEventListener("click", () => {
-    if (typeof pendingUndo === "function") pendingUndo();
-    hideToast();
-  });
+    const finish = () => {
+      toast.remove();
+      if (activeToast === toast) activeToast = null;
+    };
+
+    if (!animate) return finish();
+
+    toast.classList.add("toast--leaving");
+    toast.addEventListener("animationend", finish, { once: true });
+  }
 
   // ---------- Events ----------
   form.addEventListener("submit", (event) => {
@@ -139,7 +180,7 @@ import { createStore } from "./src/store.js";
   });
 
   taskList.addEventListener("click", (event) => {
-    if (!event.target.matches(".task-list__delete")) return;
+    if (!event.target.closest(".task-list__delete")) return;
     const li = event.target.closest(".task-list__item");
     const result = store.remove(li.dataset.id);
     if (!result) return;
@@ -176,8 +217,8 @@ import { createStore } from "./src/store.js";
       input.focus();
       return;
     }
-    if (key === "Escape") {
-      hideToast();
+    if (event.key === "Escape") {
+      if (activeToast) dismissToast(activeToast, true);
       if (document.activeElement === input) input.blur();
     }
   });
@@ -186,13 +227,13 @@ import { createStore } from "./src/store.js";
   initTheme();
   loadTasks();
   render();
-})();
 
-// ---------- Service Worker ----------
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("service-worker.js").catch((err) => {
-      console.warn("[GF-Tasks] SW registration failed:", err);
+  // ---------- Service Worker ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch((err) => {
+        console.warn("[GF-Tasks] SW registration failed:", err);
+      });
     });
-  });
-}
+  }
+})();
