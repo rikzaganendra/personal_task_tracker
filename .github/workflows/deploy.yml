@@ -9,22 +9,30 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read # Tambahan: agar job bisa membaca daftar artifact
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # JOB 1: Hanya untuk meng-upload file
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
+  # JOB 2: Hanya untuk men-deploy (berjalan setelah job 1 selesai)
+  deploy:
+    needs: build # Kunci utamanya: tunggu job build selesai 100%
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
