@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/rikzaganendra/personal_task_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/rikzaganendra/personal_task_tracker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](https://github.com/rikzaganendra/personal_task_tracker/releases)
+[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/rikzaganendra/personal_task_tracker/releases)
 
 **[Live Demo](https://rikzaganendra.github.io/personal_task_tracker/)** · **[Report a bug](https://github.com/rikzaganendra/personal_task_tracker/issues/new?template=bug_report.md)** · **[Request a feature](https://github.com/rikzaganendra/personal_task_tracker/issues/new?template=feature_request.md)**
 
