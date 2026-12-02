@@ -12,15 +12,37 @@
       <header class="app__header">
         <div class="app__header-row">
           <h1 class="app__title">Today</h1>
-          <button
-            type="button"
-            id="theme-toggle"
-            class="app__theme-toggle"
-            aria-label="Toggle theme"
-          >
-            <!-- SVG sun/moon dihilangkan sementara agar fokus ke struktur -->
-            <span>◐</span>
-          </button>
+          <div class="app__actions">
+            <button
+              type="button"
+              id="zen-toggle"
+              class="icon-btn"
+              title="Zen Mode"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                ></path>
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="theme-toggle"
+              class="app__theme-toggle"
+              aria-label="Toggle theme"
+            >
+              ◐
+            </button>
+          </div>
         </div>
       </header>
 
@@ -95,6 +117,21 @@
         <ul id="backlog-list" class="task-list" aria-label="Backlog tasks"></ul>
         <div id="backlog-empty" class="empty-state">
           <p>Backlog is empty.</p>
+        </div>
+        <!-- Data Ownership -->
+        <div class="data-actions">
+          <button type="button" id="export-btn" class="btn-text">
+            Export Data
+          </button>
+          <label for="import-input" class="btn-text" style="cursor: pointer"
+            >Import Data</label
+          >
+          <input
+            type="file"
+            id="import-input"
+            accept=".json"
+            style="display: none"
+          />
         </div>
       </section>
     </main>
