@@ -13,6 +13,22 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - Export/import JSON
 - Keyboard shortcut help modal (`?`)
 
+## [2.0.0] - 2026-12-02
+
+### Added
+
+- **Zen Mode:** Distraction-free single-task view.
+- **Keyboard Navigation:** `J/K` to navigate, `Space` to toggle, `Esc` to exit.
+- **Data Ownership:** Export and Import tasks via JSON file.
+- **Backlog System:** Move tasks between Today and Backlog.
+- **Guilt-Free Logic:** 3-task limit per day and daily auto-reset.
+- **Things 3 Design System:** Minimalist typography, circular spring checkboxes, and calm spacing.
+
+### Changed
+
+- Refactored codebase into `src/core`, `src/ui`, and `src/utils`.
+- Complete UI overhaul for "Serene Productivity".
+
 ## [1.0.1] - 2026-11-30
 
 ### Fixed
