@@ -1,36 +1,51 @@
-name: Deploy to GitHub Pages
+# Changelog
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+All notable changes to this project are documented here.
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-  actions: read
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versioning: [Semantic Versioning](https://semver.org/).
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
+## [Unreleased]
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
+### Planned
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+- Drag-and-drop reorder
+- Export/import JSON
+- Keyboard shortcut help modal (`?`)
+
+## [1.0.1] - 2026-11-30
+
+### Fixed
+
+- Undo button no longer persists in the DOM — toast is now injected dynamically
+- Toast auto-dismiss animation no longer overlaps with a new toast
+- Theme toggle icon no longer flashes on first paint
+
+### Changed
+
+- Redesigned toast: pill-shaped, progress bar, spring animation
+- Redesigned checkbox: custom round style with check-in animation
+- Redesigned delete button: SVG trash icon, slides in on hover
+- Task items are now cards with hover lift
+- Empty state now has an illustration
+- All interactive elements have `active: scale()` feedback
+- Improved focus rings for accessibility
+
+## [1.0.0] - 2026-11-28
+
+### Added
+
+- Add, complete, and delete tasks
+- Undo/Redo with 50-step history (`Ctrl+Z` / `Ctrl+Y`)
+- Undo toast for delete (5s window)
+- Dark/light theme with `prefers-color-scheme` support
+- PWA: installable, offline-ready
+- Extract state logic to `src/store.js` (testable)
+- Vitest test suite
+- GitHub Actions CI
+- MIT License
+- Project scaffolding: `.editorconfig`, `.gitattributes`, `.nvmrc`
+
+[Unreleased]: https://github.com/rikzaganendra/personal_task_tracker/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/rikzaganendra/personal_task_tracker/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/rikzaganendra/personal_task_tracker/releases/tag/v1.0.0
