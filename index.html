@@ -3,55 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fafaf9" />
-    <meta
-      name="description"
-      content="A todo app that doesn't make you feel bad."
-    />
+    <meta name="theme-color" content="#ffffff" />
     <title>Guilt-Free Tasks</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="src/style.css" />
   </head>
   <body>
     <main class="app">
       <header class="app__header">
         <div class="app__header-row">
-          <h1 class="app__title">Guilt-Free Tasks</h1>
+          <h1 class="app__title">Today</h1>
           <button
             type="button"
             id="theme-toggle"
             class="app__theme-toggle"
             aria-label="Toggle theme"
           >
-            <svg
-              class="icon-sun"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-              />
-            </svg>
-            <svg
-              class="icon-moon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
+            <!-- SVG sun/moon dihilangkan sementara agar fokus ke struktur -->
+            <span>◐</span>
           </button>
         </div>
-        <p class="app__subtitle">One thing at a time. No judgment.</p>
       </header>
 
       <section class="app__content">
@@ -67,55 +37,21 @@
             aria-label="Add a new task"
           />
           <button type="submit" class="task-form__button" aria-label="Add task">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            +
           </button>
         </form>
 
         <ul id="task-list" class="task-list" aria-label="Task list"></ul>
 
         <div id="empty-state" class="empty-state">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 11l3 3L22 4" />
-            <path
-              d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
-            />
-          </svg>
-          <p>Nothing here yet.</p>
-          <span>Start with one small thing.</span>
+          <p>No tasks yet.</p>
+          <span>Enjoy the silence, or add one.</span>
         </div>
       </section>
-
-      <footer class="app__footer">
-        <p>
-          Built for focus, not perfectionism.
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/rikzaganendra/personal_task_tracker"
-            >Source</a
-          >
-        </p>
-      </footer>
     </main>
 
     <div id="toast-root"></div>
 
-    <script type="module" src="script.js"></script>
+    <script type="module" src="src/app.js"></script>
   </body>
 </html>
