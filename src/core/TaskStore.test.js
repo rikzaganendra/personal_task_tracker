@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { createStore, MAX_HISTORY } from "./store.js";
+import { createStore, MAX_HISTORY } from "./TaskStore.js";
 
 describe("store", () => {
   let store;
