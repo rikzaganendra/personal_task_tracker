@@ -1,26 +1,32 @@
-import { createStore } from "./core/TaskStore.js";
+import { createStore, MAX_TODAY_TASKS } from "./core/TaskStore.js";
 import { Storage } from "./utils/storage.js";
 
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "guilt-free-tasks:v2";
+  const STORAGE_KEY = "guilt-free-tasks:v3";
   const THEME_KEY = "guilt-free-tasks:theme";
   const store = createStore();
 
-  // State UI
   let currentFilter = "all";
-  let draggedId = null;
 
-  // DOM Elements
-  const form = document.getElementById("task-form");
-  const input = document.getElementById("task-input");
-  const taskList = document.getElementById("task-list");
+  // DOM
+  const todayList = document.getElementById("task-list");
+  const backlogList = document.getElementById("backlog-list");
   const emptyState = document.getElementById("empty-state");
-  const themeToggle = document.getElementById("theme-toggle");
-  const filtersContainer = document.getElementById("filters");
+  const backlogEmpty = document.getElementById("backlog-empty");
+  const limitMsg = document.getElementById("limit-message");
 
-  // Theme Logic (Sama seperti Sprint 1)
+  const formToday = document.getElementById("task-form");
+  const inputToday = document.getElementById("task-input");
+  const formBacklog = document.getElementById("backlog-form");
+  const inputBacklog = document.getElementById("backlog-input");
+
+  const filtersContainer = document.getElementById("filters");
+  const resetBtn = document.getElementById("reset-day-btn");
+  const themeToggle = document.getElementById("theme-toggle");
+
+  // --- THEME ---
   const applyTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
     Storage.set(THEME_KEY, theme);
@@ -31,67 +37,88 @@ import { Storage } from "./utils/storage.js";
   });
   applyTheme(Storage.get(THEME_KEY) || "light");
 
-  // Load Data
+  // --- DATA ---
   store.load(Storage.get(STORAGE_KEY));
 
-  // RENDER LOGIC
+  // --- RENDER ---
   function render() {
-    const allTasks = store.getTasks();
+    const todayTasks = store.getTodayTasks();
+    const backlogTasks = store.getBacklogTasks();
 
-    // Filter tasks
-    const filteredTasks = allTasks.filter((task) => {
+    // 1. Limit Logic UI
+    const isLimitReached = todayTasks.length >= MAX_TODAY_TASKS;
+    inputToday.disabled = isLimitReached;
+    limitMsg.hidden = !isLimitReached;
+
+    // 2. Render Today
+    const filteredToday = todayTasks.filter((task) => {
       if (currentFilter === "active") return !task.done;
       if (currentFilter === "completed") return task.done;
       return true;
     });
 
-    taskList.innerHTML = "";
-
-    filteredTasks.forEach((task) => {
-      const li = document.createElement("li");
-      li.className = "task-list__item";
-      if (task.done) li.classList.add("task-list__item--done");
-      li.dataset.id = task.id;
-      li.setAttribute("draggable", "true"); // Aktifkan Drag
-
-      li.innerHTML = `
-                <input type="checkbox" class="task-list__checkbox" ${task.done ? "checked" : ""} aria-label="Mark done">
-                <span class="task-list__text" title="Double-click to edit">${task.text}</span>
-                <button type="button" class="task-list__delete" aria-label="Delete task">×</button>
-            `;
-
-      setupTaskEvents(li, task);
-      taskList.appendChild(li);
+    todayList.innerHTML = "";
+    filteredToday.forEach((task) => {
+      todayList.appendChild(createTaskElement(task, "today"));
     });
+    emptyState.hidden = filteredToday.length > 0;
 
-    emptyState.hidden = filteredTasks.length > 0;
+    // 3. Render Backlog
+    backlogList.innerHTML = "";
+    backlogTasks.forEach((task) => {
+      backlogList.appendChild(createTaskElement(task, "backlog"));
+    });
+    backlogEmpty.hidden = backlogTasks.length > 0;
   }
 
-  function save() {
-    Storage.set(STORAGE_KEY, store.serialize());
-  }
+  // --- CREATE ELEMENT ---
+  function createTaskElement(task, listType) {
+    const li = document.createElement("li");
+    li.className = "task-list__item";
+    if (task.done) li.classList.add("task-list__item--done");
+    li.dataset.id = task.id;
 
-  // SETUP EVENTS PER TASK (Checkbox, Delete, Edit, Drag & Drop)
-  function setupTaskEvents(li, task) {
+    let actionBtn = "";
+    if (listType === "backlog") {
+      actionBtn = `<button type="button" class="btn-move">Move to Today</button>`;
+    }
+
+    li.innerHTML = `
+            <input type="checkbox" class="task-list__checkbox" ${task.done ? "checked" : ""}>
+            <span class="task-list__text" title="Double-click to edit">${task.text}</span>
+            ${actionBtn}
+            <button type="button" class="task-list__delete">×</button>
+        `;
+
+    // Events
     const checkbox = li.querySelector(".task-list__checkbox");
     const textSpan = li.querySelector(".task-list__text");
     const deleteBtn = li.querySelector(".task-list__delete");
+    const moveBtn = li.querySelector(".btn-move");
 
-    // 1. Toggle Done
     checkbox.addEventListener("change", () => {
       store.toggle(task.id);
       save();
       render();
     });
 
-    // 2. Delete
     deleteBtn.addEventListener("click", () => {
       store.remove(task.id);
       save();
       render();
     });
 
-    // 3. Inline Edit (Double Click)
+    if (moveBtn) {
+      moveBtn.addEventListener("click", () => {
+        if (store.moveTask(task.id, "today")) {
+          save();
+          render();
+        } else {
+          alert("Today is full! Finish something first.");
+        }
+      });
+    }
+
     textSpan.addEventListener("dblclick", () => {
       const inputEdit = document.createElement("input");
       inputEdit.type = "text";
@@ -102,9 +129,7 @@ import { Storage } from "./utils/storage.js";
       inputEdit.focus();
 
       const saveEdit = () => {
-        if (store.updateText(task.id, inputEdit.value)) {
-          save();
-        }
+        if (store.updateText(task.id, inputEdit.value)) save();
         render();
       };
 
@@ -118,63 +143,49 @@ import { Storage } from "./utils/storage.js";
       });
     });
 
-    // 4. Drag & Drop Events
-    li.addEventListener("dragstart", (e) => {
-      draggedId = task.id;
-      li.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-    });
-
-    li.addEventListener("dragend", () => {
-      li.classList.remove("dragging");
-      draggedId = null;
-    });
-
-    li.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      li.classList.add("drag-over");
-    });
-
-    li.addEventListener("dragleave", () => {
-      li.classList.remove("drag-over");
-    });
-
-    li.addEventListener("drop", (e) => {
-      e.preventDefault();
-      li.classList.remove("drag-over");
-      if (draggedId && draggedId !== task.id) {
-        store.reorder(draggedId, task.id);
-        save();
-        render();
-      }
-    });
+    return li;
   }
 
-  // ADD TASK
-  form.addEventListener("submit", (e) => {
+  function save() {
+    Storage.set(STORAGE_KEY, store.serialize());
+  }
+
+  // --- EVENTS ---
+  formToday.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!store.add(input.value)) return;
-    input.value = "";
-    input.focus();
-    save();
-    render();
+    if (store.add(inputToday.value, "today")) {
+      inputToday.value = "";
+      save();
+      render();
+    }
   });
 
-  // FILTER EVENTS
+  formBacklog.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (store.add(inputBacklog.value, "backlog")) {
+      inputBacklog.value = "";
+      save();
+      render();
+    }
+  });
+
   filtersContainer.addEventListener("click", (e) => {
     if (!e.target.matches(".filter-btn")) return;
-
-    // Update UI active state
     document
       .querySelectorAll(".filter-btn")
-      .forEach((btn) => btn.classList.remove("active"));
+      .forEach((b) => b.classList.remove("active"));
     e.target.classList.add("active");
-
-    // Update State & Render
     currentFilter = e.target.dataset.filter;
     render();
   });
 
-  // Initial Render
+  resetBtn.addEventListener("click", () => {
+    if (confirm("Move unfinished tasks to Backlog and start fresh tomorrow?")) {
+      store.resetDay();
+      save();
+      render();
+    }
+  });
+
   render();
 })();
