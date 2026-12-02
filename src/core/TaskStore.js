@@ -39,6 +39,31 @@ export function createStore() {
       return true;
     },
 
+    updateText(id, newText) {
+      const task = tasks.find((t) => t.id === id);
+      const trimmed = String(newText ?? "").trim();
+      if (!task || !trimmed || task.text === trimmed) return false;
+      this.pushHistory();
+      task.text = trimmed;
+      return true;
+    },
+
+    reorder(sourceId, targetId) {
+      const sourceIndex = tasks.findIndex((t) => t.id === sourceId);
+      const targetIndex = tasks.findIndex((t) => t.id === targetId);
+      if (
+        sourceIndex === -1 ||
+        targetIndex === -1 ||
+        sourceIndex === targetIndex
+      )
+        return false;
+
+      this.pushHistory();
+      const [movedTask] = tasks.splice(sourceIndex, 1);
+      tasks.splice(targetIndex, 0, movedTask);
+      return true;
+    },
+
     remove(id) {
       const index = tasks.findIndex((t) => t.id === id);
       if (index === -1) return null;
