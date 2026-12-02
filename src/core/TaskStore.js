@@ -1,27 +1,16 @@
-/**
- * Pure state logic for Guilt-Free Tasks.
- * No DOM, no localStorage side effects — fully testable.
- */
-
 export const MAX_HISTORY = 50;
 
 export function createStore() {
-  /** @type {{id: string, text: string, done: boolean}[]} */
   let tasks = [];
-  /** @type {string[]} */
   const history = [];
-  /** @type {string[]} */
   const future = [];
 
   return {
     getTasks: () => tasks,
-    getHistoryCount: () => history.length,
-    getFutureCount: () => future.length,
 
     load(raw) {
       tasks = raw ? JSON.parse(raw) : [];
     },
-
     serialize() {
       return JSON.stringify(tasks);
     },

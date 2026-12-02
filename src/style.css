@@ -1,0 +1,251 @@
+/* =========================================
+   THINGS 3 INSPIRED DESIGN SYSTEM
+   ========================================= */
+
+:root {
+  /* Colors - Light Mode */
+  --bg-color: #ffffff;
+  --text-main: #1c1917;
+  --text-muted: #78716c;
+  --border-color: #e7e5e4;
+  --accent-color: #4f97ff; /* Things Blue */
+  --accent-hover: #3b82f6;
+  --danger-color: #ef4444;
+
+  /* Typography */
+  --font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 3rem;
+}
+
+/* Colors - Dark Mode */
+[data-theme="dark"] {
+  --bg-color: #0c0a09;
+  --text-main: #fafaf9;
+  --text-muted: #a8a29e;
+  --border-color: #292524;
+}
+
+/* Reset & Base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+/* Header */
+.app__header {
+  margin-bottom: var(--space-lg);
+}
+
+.app__header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app__title {
+  font-size: 2rem; /* 32px */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.app__theme-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.app__theme-toggle:hover {
+  color: var(--text-main);
+}
+
+/* Form Input - Minimalist */
+.task-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.task-form__input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: 1.0625rem; /* 17px */
+  font-family: inherit;
+  color: var(--text-main);
+  padding: var(--space-xs) 0;
+  outline: none;
+}
+
+.task-form__input::placeholder {
+  color: var(--text-muted);
+}
+
+.task-form__button {
+  background: transparent;
+  border: none;
+  color: var(--accent-color);
+  font-size: 1.5rem;
+  font-weight: 300;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.task-form__button:active {
+  transform: scale(0.9);
+}
+
+/* Task List - Things 3 Style */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.task-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--border-color);
+  transition: opacity 0.3s ease;
+}
+
+/* Checkbox Lingkaran (Circular Checkbox) */
+.task-list__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+  cursor: pointer;
+  margin-top: 2px;
+  flex-shrink: 0;
+  position: relative;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.task-list__checkbox:hover {
+  border-color: var(--accent-color);
+}
+
+/* Animasi Spring saat dicentang */
+.task-list__checkbox:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  animation: springCheck 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Ikon Centang Putih */
+.task-list__checkbox:checked::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 10px;
+  height: 5px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+@keyframes springCheck {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Teks Tugas */
+.task-list__text {
+  flex: 1;
+  font-size: 1.0625rem; /* 17px */
+  color: var(--text-main);
+  word-break: break-word;
+  transition:
+    color 0.3s ease,
+    text-decoration 0.3s ease;
+}
+
+.task-list__item--done .task-list__text {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--border-color);
+}
+
+.task-list__item--done {
+  opacity: 0.6;
+}
+
+/* Tombol Hapus */
+.task-list__delete {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s;
+  padding: 0 var(--space-xs);
+}
+.task-list__item:hover .task-list__delete {
+  opacity: 1;
+}
+.task-list__delete:hover {
+  color: var(--danger-color);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: var(--space-lg) 0;
+  color: var(--text-muted);
+}
+.empty-state p {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+.empty-state span {
+  font-size: 0.9375rem;
+}
+.empty-state[hidden] {
+  display: none;
+}
