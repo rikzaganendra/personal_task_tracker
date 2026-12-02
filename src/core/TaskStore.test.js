@@ -89,18 +89,21 @@ describe("store", () => {
   });
 
   describe("resetDay", () => {
-    it("moves unfinished today tasks to backlog", () => {
+    it("moves unfinished today tasks to backlog, keeps finished ones in today", () => {
       store.add("Task 1", "today");
       store.add("Task 2", "today");
       const id2 = store.getTodayTasks()[1].id;
-      store.toggle(id2); // Task 2 selesai
+      store.toggle(id2); // Task 2 selesai (done: true)
 
       store.resetDay();
 
-      expect(store.getTodayTasks()).toHaveLength(0); // Today bersih
-      expect(store.getBacklogTasks()).toHaveLength(1); // Task 1 pindah ke backlog
+      // Task 2 (yang selesai) harus tetap ada di Today
+      expect(store.getTodayTasks()).toHaveLength(1);
+      expect(store.getTodayTasks()[0].id).toBe(id2);
+
+      // Task 1 (yang belum selesai) harus pindah ke Backlog
+      expect(store.getBacklogTasks()).toHaveLength(1);
       expect(store.getBacklogTasks()[0].text).toBe("Task 1");
-      expect(store.getTasks().find((t) => t.id === id2).done).toBe(true); // Task 2 tetap ada (di today) dengan status done
     });
   });
 
