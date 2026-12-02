@@ -7,6 +7,8 @@ export function createStore() {
 
   return {
     getTasks: () => tasks,
+    getHistoryCount: () => history.length,
+    getFutureCount: () => future.length,
 
     load(raw) {
       tasks = raw ? JSON.parse(raw) : [];
