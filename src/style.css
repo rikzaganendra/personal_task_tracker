@@ -249,3 +249,64 @@ body {
 .empty-state[hidden] {
   display: none;
 }
+/* =========================================
+   FILTERS (Things 3 Style)
+   ========================================= */
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--text-muted);
+  color: var(--text-main);
+}
+
+.filter-btn.active {
+  background: var(--text-main);
+  color: var(--bg-color);
+  border-color: var(--text-main);
+}
+
+/* =========================================
+   INLINE EDIT
+   ========================================= */
+.task-list__edit-input {
+  flex: 1;
+  font-size: 1.0625rem;
+  font-family: inherit;
+  color: var(--text-main);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--accent-color);
+  outline: none;
+  padding: 0;
+}
+
+/* =========================================
+   DRAG & DROP
+   ========================================= */
+.task-list__item[draggable="true"] {
+  cursor: grab;
+}
+
+.task-list__item.dragging {
+  opacity: 0.5;
+  background: var(--border-color);
+}
+
+.task-list__item.drag-over {
+  border-bottom: 2px solid var(--accent-color);
+}
