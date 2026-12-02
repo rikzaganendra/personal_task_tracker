@@ -186,6 +186,86 @@ import { Storage } from "./utils/storage.js";
       render();
     }
   });
+  // --- ZEN MODE ---
+  const zenToggle = document.getElementById("zen-toggle");
+  zenToggle.addEventListener("click", () => {
+    document.body.classList.toggle("zen-mode");
+    if (document.body.classList.contains("zen-mode")) {
+      // Pindahkan tugas pertama yang belum selesai ke paling atas
+      const todayTasks = store.getTodayTasks().filter((t) => !t.done);
+      if (todayTasks.length > 0) {
+        // Render ulang agar tugas pertama yang aktif ada di paling atas
+        render();
+      }
+    }
+  });
 
+  // --- KEYBOARD NAVIGATION (J/K untuk navigasi, Space untuk centang) ---
+  let selectedIndex = -1;
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return; // Jangan ganggu saat ngetik
+
+    const items = Array.from(
+      document.querySelectorAll("#task-list .task-list__item"),
+    );
+    if (!items.length) return;
+
+    if (e.key === "j" || e.key === "ArrowDown") {
+      selectedIndex = (selectedIndex + 1) % items.length;
+      items.forEach(
+        (item, i) =>
+          (item.style.outline =
+            i === selectedIndex ? "2px solid var(--accent-color)" : "none"),
+      );
+    } else if (e.key === "k" || e.key === "ArrowUp") {
+      selectedIndex = selectedIndex <= 0 ? items.length - 1 : selectedIndex - 1;
+      items.forEach(
+        (item, i) =>
+          (item.style.outline =
+            i === selectedIndex ? "2px solid var(--accent-color)" : "none"),
+      );
+    } else if (e.key === "Escape") {
+      document.body.classList.remove("zen-mode");
+    } else if (e.key === " " && selectedIndex >= 0) {
+      e.preventDefault();
+      const checkbox = items[selectedIndex].querySelector(
+        ".task-list__checkbox",
+      );
+      if (checkbox) checkbox.click();
+    }
+  });
+
+  // --- EXPORT / IMPORT ---
+  const exportBtn = document.getElementById("export-btn");
+  const importInput = document.getElementById("import-input");
+
+  exportBtn.addEventListener("click", () => {
+    const dataStr =
+      "data:text/json;charset=utf-8," + encodeURIComponent(store.serialize());
+    const downloadAnchorNode = document.createElement("a");
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "guilt-free-tasks-backup.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+  });
+
+  importInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const json = event.target.result;
+        store.load(json);
+        save();
+        render();
+        alert("Data imported successfully!");
+      } catch (err) {
+        alert("Invalid backup file.");
+      }
+    };
+    reader.readAsText(file);
+  });
   render();
-})();
+};)();
