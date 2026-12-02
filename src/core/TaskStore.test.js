@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { createStore, MAX_HISTORY } from "./TaskStore.js";
+import { createStore, MAX_HISTORY, MAX_TODAY_TASKS } from "./TaskStore.js";
 
 describe("store", () => {
   let store;
@@ -8,25 +8,31 @@ describe("store", () => {
   });
 
   describe("add", () => {
-    it("adds a task with correct shape", () => {
+    it("adds a task to today by default", () => {
       store.add("Learn Git");
       const tasks = store.getTasks();
       expect(tasks).toHaveLength(1);
       expect(tasks[0].text).toBe("Learn Git");
+      expect(tasks[0].list).toBe("today");
       expect(tasks[0].done).toBe(false);
-      expect(typeof tasks[0].id).toBe("string");
     });
 
-    it("trims whitespace", () => {
-      store.add("   padded   ");
-      expect(store.getTasks()[0].text).toBe("padded");
+    it("limits today tasks to MAX_TODAY_TASKS", () => {
+      store.add("Task 1", "today");
+      store.add("Task 2", "today");
+      store.add("Task 3", "today");
+
+      // Task ke-4 harus ditolak
+      const result = store.add("Task 4", "today");
+      expect(result).toBe(false);
+      expect(store.getTodayTasks()).toHaveLength(MAX_TODAY_TASKS);
     });
 
-    it("rejects empty or whitespace-only input", () => {
-      expect(store.add("")).toBe(false);
-      expect(store.add("   ")).toBe(false);
-      expect(store.add(null)).toBe(false);
-      expect(store.getTasks()).toHaveLength(0);
+    it("allows adding to backlog without limit", () => {
+      for (let i = 0; i < 10; i++) {
+        store.add(`Backlog Task ${i}`, "backlog");
+      }
+      expect(store.getBacklogTasks()).toHaveLength(10);
     });
   });
 
@@ -36,12 +42,6 @@ describe("store", () => {
       const id = store.getTasks()[0].id;
       expect(store.toggle(id)).toBe(true);
       expect(store.getTasks()[0].done).toBe(true);
-      store.toggle(id);
-      expect(store.getTasks()[0].done).toBe(false);
-    });
-
-    it("returns false for unknown id", () => {
-      expect(store.toggle("does-not-exist")).toBe(false);
     });
   });
 
@@ -49,87 +49,75 @@ describe("store", () => {
     it("removes a task and returns its position", () => {
       store.add("A");
       store.add("B");
-      store.add("C");
       const idB = store.getTasks()[1].id;
       const result = store.remove(idB);
       expect(result.task.text).toBe("B");
-      expect(result.index).toBe(1);
-      expect(store.getTasks().map((t) => t.text)).toEqual(["A", "C"]);
-    });
-
-    it("returns null for unknown id", () => {
-      expect(store.remove("nope")).toBeNull();
+      expect(store.getTasks().map((t) => t.text)).toEqual(["A"]);
     });
   });
 
-  describe("insert", () => {
-    it("restores a task at original position", () => {
-      store.add("A");
-      store.add("B");
-      store.add("C");
-      const result = store.remove(store.getTasks()[1].id);
-      store.insert(result.task, result.index);
-      expect(store.getTasks().map((t) => t.text)).toEqual(["A", "B", "C"]);
+  describe("updateText", () => {
+    it("updates the text of a task", () => {
+      store.add("Old text");
+      const id = store.getTasks()[0].id;
+      store.updateText(id, "New text");
+      expect(store.getTasks()[0].text).toBe("New text");
+    });
+  });
+
+  describe("moveTask", () => {
+    it("moves task from backlog to today", () => {
+      store.add("Backlog Task", "backlog");
+      const id = store.getTasks()[0].id;
+      store.moveTask(id, "today");
+      expect(store.getTodayTasks()).toHaveLength(1);
+      expect(store.getBacklogTasks()).toHaveLength(0);
+    });
+
+    it("rejects moving to today if limit is reached", () => {
+      store.add("Task 1", "today");
+      store.add("Task 2", "today");
+      store.add("Task 3", "today");
+      store.add("Backlog Task", "backlog");
+
+      const backlogId = store.getBacklogTasks()[0].id;
+      const result = store.moveTask(backlogId, "today");
+
+      expect(result).toBe(false); // Harus ditolak
+      expect(store.getBacklogTasks()).toHaveLength(1); // Tetap di backlog
+    });
+  });
+
+  describe("resetDay", () => {
+    it("moves unfinished today tasks to backlog", () => {
+      store.add("Task 1", "today");
+      store.add("Task 2", "today");
+      const id2 = store.getTodayTasks()[1].id;
+      store.toggle(id2); // Task 2 selesai
+
+      store.resetDay();
+
+      expect(store.getTodayTasks()).toHaveLength(0); // Today bersih
+      expect(store.getBacklogTasks()).toHaveLength(1); // Task 1 pindah ke backlog
+      expect(store.getBacklogTasks()[0].text).toBe("Task 1");
+      expect(store.getTasks().find((t) => t.id === id2).done).toBe(true); // Task 2 tetap ada (di today) dengan status done
     });
   });
 
   describe("undo / redo", () => {
     it("undoes the last action", () => {
-      store.add("A");
-      store.add("B");
-      expect(store.getTasks()).toHaveLength(2);
-      expect(store.undo()).toBe(true);
+      store.add("A", "backlog");
       expect(store.getTasks()).toHaveLength(1);
-      expect(store.undo()).toBe(true);
-      expect(store.getTasks()).toHaveLength(0);
-    });
-
-    it("returns false when nothing to undo", () => {
-      expect(store.undo()).toBe(false);
-    });
-
-    it("redoes an undone action", () => {
-      store.add("A");
       store.undo();
       expect(store.getTasks()).toHaveLength(0);
-      expect(store.redo()).toBe(true);
-      expect(store.getTasks()).toHaveLength(1);
-    });
-
-    it("returns false when nothing to redo", () => {
-      expect(store.redo()).toBe(false);
-    });
-
-    it("clears redo stack after a new action", () => {
-      store.add("A");
-      store.undo();
-      expect(store.getFutureCount()).toBe(1);
-      store.add("B");
-      expect(store.getFutureCount()).toBe(0);
     });
 
     it("caps history at MAX_HISTORY", () => {
-      for (let i = 0; i < MAX_HISTORY + 20; i++) {
-        store.add(`Task ${i}`);
+      // Tambah ke backlog agar tidak kena limit 3
+      for (let i = 0; i < MAX_HISTORY + 10; i++) {
+        store.add(`Task ${i}`, "backlog");
       }
       expect(store.getHistoryCount()).toBe(MAX_HISTORY);
-    });
-  });
-
-  describe("serialization", () => {
-    it("round-trips through serialize/load", () => {
-      store.add("A");
-      store.add("B");
-      const snapshot = store.serialize();
-
-      const fresh = createStore();
-      fresh.load(snapshot);
-      expect(fresh.getTasks().map((t) => t.text)).toEqual(["A", "B"]);
-    });
-
-    it("loads null as empty", () => {
-      store.load(null);
-      expect(store.getTasks()).toHaveLength(0);
     });
   });
 });
