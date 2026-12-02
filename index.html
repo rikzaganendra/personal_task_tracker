@@ -25,6 +25,14 @@
       </header>
 
       <section class="app__content">
+        <!-- TODAY SECTION -->
+        <div class="section-header">
+          <h2>Today</h2>
+          <button type="button" id="reset-day-btn" class="btn-text">
+            I'm done for today
+          </button>
+        </div>
+
         <div class="filters" id="filters">
           <button type="button" class="filter-btn active" data-filter="all">
             All
@@ -53,11 +61,40 @@
           </button>
         </form>
 
-        <ul id="task-list" class="task-list" aria-label="Task list"></ul>
+        <p id="limit-message" class="limit-message" hidden>
+          3 tasks max. Finish one first.
+        </p>
 
-        <div id="empty-state" class="empty-state">
-          <p>No tasks yet.</p>
-          <span>Enjoy the silence, or add one.</span>
+        <ul id="task-list" class="task-list" aria-label="Today's tasks"></ul>
+        <div id="empty-state" class="empty-state"><p>Clean slate.</p></div>
+
+        <!-- BACKLOG SECTION -->
+        <div class="section-header" style="margin-top: 4rem">
+          <h2>Backlog</h2>
+          <p class="subtitle">Ideas & Someday tasks. No pressure.</p>
+        </div>
+
+        <form id="backlog-form" class="task-form">
+          <input
+            type="text"
+            id="backlog-input"
+            class="task-form__input"
+            placeholder="Add to backlog..."
+            maxlength="120"
+            autocomplete="off"
+          />
+          <button
+            type="submit"
+            class="task-form__button"
+            aria-label="Add to backlog"
+          >
+            +
+          </button>
+        </form>
+
+        <ul id="backlog-list" class="task-list" aria-label="Backlog tasks"></ul>
+        <div id="backlog-empty" class="empty-state">
+          <p>Backlog is empty.</p>
         </div>
       </section>
     </main>
